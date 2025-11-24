@@ -5,6 +5,7 @@ import {
   Binoculars,
   MagnifyingGlass,
   MagicWand,
+  SignIn, // Import SignIn icon
 } from "@phosphor-icons/react";
 
 const CHAT_ICONS = {
@@ -16,8 +17,24 @@ const CHAT_ICONS = {
   magic: MagicWand,
 };
 
-export default function OpenButton({ settings, isOpen, toggleOpen }) {
+export default function OpenButton({ settings, isOpen, toggleOpen, loginMode = false }) {
   if (isOpen) return null;
+
+  if (loginMode) {
+    return (
+      <button
+        style={{ backgroundColor: settings.buttonColor }}
+        id="anything-llm-embed-chat-button"
+        onClick={toggleOpen}
+        className={`hover:allm-cursor-pointer allm-border-none allm-flex allm-items-center allm-justify-center allm-p-4 allm-rounded-full allm-text-white allm-text-lg hover:allm-opacity-95`}
+        aria-label="Login to Chat"
+      >
+        <SignIn className="allm-mr-2" />
+        <p>Login to Chat</p>
+      </button>
+    );
+  }
+
   const ChatIcon = CHAT_ICONS.hasOwnProperty(settings?.chatIcon)
     ? CHAT_ICONS[settings.chatIcon]
     : CHAT_ICONS.plus;

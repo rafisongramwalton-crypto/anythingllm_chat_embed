@@ -7,6 +7,7 @@ export const SEND_TEXT_EVENT = "anythingllm-embed-send-prompt";
 
 export default function ChatContainer({
   sessionId,
+  username, // Accept username as a prop
   settings,
   knownHistory = [],
 }) {
@@ -100,6 +101,7 @@ export default function ChatContainer({
 
       await ChatService.streamChat(
         sessionId,
+        username, // Pass username to the streamChat call
         settings,
         promptMessage.userMessage,
         (chatResult) =>

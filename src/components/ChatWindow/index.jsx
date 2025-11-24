@@ -1,22 +1,23 @@
 import ChatWindowHeader from "./Header";
-import SessionId from "../SessionId";
+import SessionId from "../SessionId"; // Re-instating SessionId component
 import useChatHistory from "@/hooks/chat/useChatHistory";
 import ChatContainer from "./ChatContainer";
 import Sponsor from "../Sponsor";
 import { ChatHistoryLoading } from "./ChatContainer/ChatHistory";
 import ResetChat from "../ResetChat";
 
-export default function ChatWindow({ closeChat, settings, sessionId }) {
+export default function ChatWindow({ closeChat, settings, username, sessionId }) { // Add sessionId back to props
   const { chatHistory, setChatHistory, loading } = useChatHistory(
     settings,
-    sessionId
+    username // History is fetched by username, so this is correct.
   );
 
   if (loading) {
     return (
       <div className="allm-flex allm-flex-col allm-h-full">
         <ChatWindowHeader
-          sessionId={sessionId}
+          username={username}
+          sessionId={sessionId} // Pass sessionId to header
           settings={settings}
           iconUrl={settings.brandImageUrl}
           closeChat={closeChat}
@@ -24,7 +25,7 @@ export default function ChatWindow({ closeChat, settings, sessionId }) {
         />
         <ChatHistoryLoading />
         <div className="allm-pt-4 allm-pb-2 allm-h-fit allm-gap-y-1">
-          <SessionId />
+          <SessionId sessionId={sessionId} /> // Re-instate SessionId component
           <Sponsor settings={settings} />
         </div>
       </div>
@@ -37,7 +38,8 @@ export default function ChatWindow({ closeChat, settings, sessionId }) {
     <div className="allm-flex allm-flex-col allm-h-full">
       {!settings.noHeader && (
         <ChatWindowHeader
-          sessionId={sessionId}
+          username={username}
+          sessionId={sessionId} // Pass sessionId to header
           settings={settings}
           iconUrl={settings.brandImageUrl}
           closeChat={closeChat}
@@ -46,7 +48,8 @@ export default function ChatWindow({ closeChat, settings, sessionId }) {
       )}
       <div className="allm-flex-grow allm-overflow-y-auto">
         <ChatContainer
-          sessionId={sessionId}
+          username={username}
+          sessionId={sessionId} // Pass sessionId to chat container
           settings={settings}
           knownHistory={chatHistory}
         />
@@ -56,7 +59,8 @@ export default function ChatWindow({ closeChat, settings, sessionId }) {
         <ResetChat
           setChatHistory={setChatHistory}
           settings={settings}
-          sessionId={sessionId}
+          username={username} // Reset is by username
+          sessionId={sessionId} // Pass sessionId for completeness, though may not be used
           closeChat={closeChat}
         />
       </div>
@@ -100,3 +104,4 @@ function setEventDelegatorForCodeSnippets() {
     copyCodeSnippet(uuidCode);
   });
 }
+

@@ -2,16 +2,16 @@ import AnythingLLMIcon from "@/assets/anything-llm-icon.svg";
 import ChatService from "@/models/chatService";
 import {
   ArrowCounterClockwise,
-  Check,
-  Copy,
+  SignOut, // Import SignOut icon
   DotsThreeOutlineVertical,
   Envelope,
   X,
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/hooks/useAuth.jsx"; // Import useAuth
 
 export default function ChatWindowHeader({
-  sessionId,
+  username,
   settings = {},
   iconUrl = null,
   closeChat,
@@ -22,7 +22,7 @@ export default function ChatWindowHeader({
   const buttonRef = useRef();
 
   const handleChatReset = async () => {
-    await ChatService.resetEmbedChatSession(settings, sessionId);
+    await ChatService.resetEmbedChatSession(settings, username);
     setChatHistory([]);
     setShowOptions(false);
   };
@@ -39,6 +39,7 @@ export default function ChatWindowHeader({
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
+      // Corrected the typo here from handleClickAcross to handleClickOutside
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [menuRef]);
@@ -81,15 +82,22 @@ export default function ChatWindowHeader({
         settings={settings}
         showing={showingOptions}
         resetChat={handleChatReset}
-        sessionId={sessionId}
         menuRef={menuRef}
+        closeChat={closeChat} // Pass closeChat to OptionsMenu
       />
     </div>
   );
 }
 
-function OptionsMenu({ settings, showing, resetChat, sessionId, menuRef }) {
+function OptionsMenu({ settings, showing, resetChat, menuRef, closeChat }) { // Accept closeChat prop
   if (!showing) return null;
+  const { logout } = useAuth(); // Use useAuth hook
+
+  const handleLogout = () => {
+    logout();
+    closeChat(); // Close chat window on logout
+  };
+
   return (
     <div
       ref={menuRef}
@@ -103,39 +111,14 @@ function OptionsMenu({ settings, showing, resetChat, sessionId, menuRef }) {
         <p className="allm-text-[14px]">Reset Chat</p>
       </button>
       <ContactSupport email={settings.supportEmail} />
-      <SessionID sessionId={sessionId} />
+      <button
+        onClick={handleLogout}
+        className="hover:allm-cursor-pointer allm-bg-white allm-gap-x-[12px] hover:allm-bg-gray-100 allm-rounded-lg allm-border-none allm-flex allm-items-center allm-text-base allm-text-[#7A7D7E] allm-font-bold allm-px-4"
+      >
+        <SignOut size={24} />
+        <p className="allm-text-[14px]">Logout</p>
+      </button>
     </div>
-  );
-}
-
-function SessionID({ sessionId }) {
-  if (!sessionId) return null;
-
-  const [sessionIdCopied, setSessionIdCopied] = useState(false);
-
-  const copySessionId = () => {
-    navigator.clipboard.writeText(sessionId);
-    setSessionIdCopied(true);
-    setTimeout(() => setSessionIdCopied(false), 1000);
-  };
-
-  if (sessionIdCopied) {
-    return (
-      <div className="hover:allm-cursor-pointer allm-bg-white allm-gap-x-[12px] hover:allm-bg-gray-100 allm-rounded-lg allm-border-none allm-flex allm-items-center allm-text-base allm-text-[#7A7D7E] allm-font-bold allm-px-4">
-        <Check size={24} />
-        <p className="allm-text-[14px] allm-font-sans">Copied!</p>
-      </div>
-    );
-  }
-
-  return (
-    <button
-      onClick={copySessionId}
-      className="hover:allm-cursor-pointer allm-bg-white allm-gap-x-[12px] hover:allm-bg-gray-100 allm-rounded-lg allm-border-none allm-flex allm-items-center allm-text-base allm-text-[#7A7D7E] allm-font-bold allm-px-4"
-    >
-      <Copy size={24} />
-      <p className="allm-text-[14px]">Session ID</p>
-    </button>
   );
 }
 

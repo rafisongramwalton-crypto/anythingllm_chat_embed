@@ -1,29 +1,21 @@
 import { useEffect, useState } from "react";
-import { embedderSettings } from "../main";
-import { v4 } from "uuid";
+import { v4 as uuidv4 } from "uuid";
+
+const SESSION_ID_KEY = "anythingllm_embed_session_id";
 
 export default function useSessionId() {
-  const [sessionId, setSessionId] = useState("");
+  const [sessionId, setSessionId] = useState(null);
 
   useEffect(() => {
-    function getOrAssignSessionId() {
-      if (!window || !embedderSettings?.settings?.embedId) return;
-
-      const STORAGE_IDENTIFIER = `allm_${embedderSettings?.settings?.embedId}_session_id`;
-      const currentId = window.localStorage.getItem(STORAGE_IDENTIFIER);
-      if (!!currentId) {
-        console.log(`Resuming session id`, currentId);
-        setSessionId(currentId);
-        return;
-      }
-
-      const newId = v4();
-      console.log(`Registering new session id`, newId);
-      window.localStorage.setItem(STORAGE_IDENTIFIER, newId);
-      setSessionId(newId);
+    const storedSessionId = localStorage.getItem(SESSION_ID_KEY);
+    if (storedSessionId) {
+      setSessionId(storedSessionId);
+    } else {
+      const newSessionId = uuidv4();
+      localStorage.setItem(SESSION_ID_KEY, newSessionId);
+      setSessionId(newSessionId);
     }
-    getOrAssignSessionId();
-  }, [window]);
+  }, []);
 
   return sessionId;
 }
